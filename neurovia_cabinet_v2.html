@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neurovia Labs — Личный кабинет</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --dark:   #07091a;
+  --dark2:  #0f1424;
+  --dark3:  #151b30;
+  --border: #1e2540;
+  --border2:#252d45;
+  --gold:   #c9a227;
+  --gold2:  #e8c040;
+  --text:   #e2e8f0;
+  --muted:  #94a3b8;
+  --light:  #cbd5e1;
+  --green:  #22c55e;
+  --orange: #f97316;
+  --red:    #ef4444;
+  --blue:   #60a5fa;
+  --purple: #a78bfa;
+  --sidebar-w: 210px;
+}
+
+html, body { height:100%; overflow:hidden; }
+body { font-family:'Inter',sans-serif; background:var(--dark); color:var(--text); font-size:13px; display:flex; flex-direction:column; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height:52px; background:var(--dark2); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px; flex-shrink:0; z-index:100; position:relative;
+}
+.logo { font-family:'Syne',sans-serif; font-size:15px; font-weight:800; color:#fff; letter-spacing:.5px; }
+.logo span { color:var(--gold); }
+.project-switcher {
+  display:flex; align-items:center; gap:8px; background:var(--dark3);
+  border:1px solid var(--border); border-radius:8px; padding:6px 12px;
+  cursor:pointer; transition:border-color .2s; margin-left:16px;
+}
+.project-switcher:hover { border-color:var(--gold); }
+.project-dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); }
+.project-name { font-size:12px; font-weight:600; color:var(--light); }
+
+.topbar-right { display:flex; align-items:center; gap:8px; }
+.topbar-icon {
+  width:32px; height:32px; border-radius:8px; background:var(--dark3);
+  border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; position:relative; transition:border-color .2s;
+}
+.topbar-icon:hover { border-color:var(--border2); }
+.notif-dot { position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:var(--red); border:1.5px solid var(--dark2); }
+.avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#8b5e10); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--dark); cursor:pointer; border:1.5px solid rgba(201,162,39,.4); }
+
+/* ── NOTIFICATION DROPDOWN ── */
+.notif-dropdown {
+  display:none; position:absolute; top:56px; right:16px; z-index:200;
+  width:300px; background:var(--dark2); border:1px solid var(--border);
+  border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,.6); overflow:hidden;
+}
+.notif-dropdown.open { display:block; animation:fadeDown .18s ease; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+.nd-header { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.nd-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:#fff; }
+.nd-mark { font-size:10px; color:var(--gold); cursor:pointer; }
+.nd-item { padding:11px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+.nd-item:hover { background:var(--dark3); }
+.nd-item:last-child { border-bottom:none; }
+.nd-item.unread { border-left:3px solid var(--gold); }
+.nd-type { font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+.nd-text { font-size:11.5px; color:var(--light); line-height:1.5; }
+.nd-time { font-size:10px; color:#334155; margin-top:3px; }
+.nd-cta  { font-size:10px; font-weight:600; color:var(--gold); margin-top:4px; display:inline-block; }
+
+/* ── LAYOUT ── */
+.app-body { display:flex; flex:1; overflow:hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:var(--sidebar-w); background:var(--dark2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto; flex-shrink:0;
+}
+.sidebar::-webkit-scrollbar { width:3px; }
+.sidebar::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.sidebar-section { padding:14px 10px 6px; }
+.sidebar-label { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#334155; padding:0 8px; margin-bottom:6px; }
+.nav-item { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--muted); font-size:12.5px; font-weight:500; transition:all .15s; margin-bottom:1px; }
+.nav-item:hover { background:var(--dark3); color:var(--light); }
+.nav-item.active { background:rgba(201,162,39,.12); color:var(--gold); border:1px solid rgba(201,162,39,.2); }
+.nav-item .icon { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+.nav-badge { margin-left:auto; font-size:9px; font-weight:700; padding:1px 6px; border-radius:10px; }
+.badge-ready { background:rgba(34,197,94,.15); color:#22c55e; }
+.badge-beta  { background:rgba(201,162,39,.15); color:var(--gold); }
+.badge-count { background:rgba(239,68,68,.15); color:#ef4444; }
+.sidebar-divider { height:1px; background:var(--border); margin:6px 10px; }
+.sidebar-bottom { margin-top:auto; padding:10px; border-top:1px solid var(--border); }
+.user-info { display:flex; align-items:center; gap:8px; padding:8px 8px 4px; }
+
+/* ── MAIN ── */
+.main { flex:1; overflow-y:auto; background:var(--dark); padding:28px 32px; }
+.main::-webkit-scrollbar { width:4px; }
+.main::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ── VIEWS ── */
+.view { display:none; animation:viewIn .22s ease; }
+.view.active { display:block; }
+@keyframes viewIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── WELCOME ── */
+.welcome-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:12px; }
+.welcome-bar h1 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:#fff; margin-bottom:3px; }
+.welcome-bar p  { font-size:12px; color:var(--muted); }
+
+/* ── NBA ── */
+.nba { background:linear-gradient(135deg,rgba(201,162,39,.1),rgba(201,162,39,.04)); border:1px solid rgba(201,162,39,.25); border-radius:12px; padding:14px 18px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.nba-icon { width:34px; height:34px; background:rgba(201,162,39,.18); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.nba-label { font-size:9px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); margin-bottom:2px; }
+.nba-text  { font-size:13px; font-weight:600; color:var(--light); }
+.nba-sub   { font-size:11px; color:var(--muted); margin-top:1px; }
+.btn { display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; border:none; transition:all .15s; font-family:'Inter',sans-serif; }
+.btn-gold  { background:var(--gold); color:var(--dark); }
+.btn-gold:hover { background:var(--gold2); }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--muted); font-size:11px; }
+.btn-ghost:hover { border-color:var(--border2); color:var(--light); }
+
+/* ── TOOL CARDS HOME ── */
+.tools-grid-home { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+.tool-card-home { background:var(--dark2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; cursor:pointer; transition:all .2s; }
+.tool-card-home:hover { border-color:rgba(201,162,39,.35); background:var(--dark3); transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,.3); }
+.tc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+.tc-icon { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; }
+.tc-status { font-size:10px; font-weight:700; padding:3px 9px; border-radius:8px; }
+.status-ok   { background:rgba(34,197,94,.12); color:var(--green); }
+.status-warn { background:rgba(249,115,22,.12); color:var(--orange); }
+.status-beta { background:rgba(201,162,39,.12); color:var(--gold); }
+.tc-name { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#fff; margin-bottom:4px; }
+.tc-desc { font-size:11px; color:var(--muted); line-height:1.5; }
+.tc-metric { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.tc-metric-val { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#fff; }
+.tc-metric-label { font-size:10px; color:#334155; margin-top:1px; }
+.tc-arrow { font-size:16px; color:var(--muted); transition:color .15s; }
+.tool-card-home:hover .tc-arrow { color:var(--gold); }
+
+/* ── NBA PROGRESS ── */
+.nba-progress-wrap { margin-top:10px; }
+.nba-progress-meta { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-bottom:5px; }
+.nba-progress-pct  { font-weight:700; color:var(--gold); }
+.nba-progress-track { height:4px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden; }
+.nba-progress-fill  { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--gold),var(--gold2)); transition:width .6s ease; }
+
+/* ── TC CHIPS ── */
+.tc-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.tc-chip  { font-size:9px; font-weight:600; padding:2px 7px; border-radius:6px; }
+
+/* ── JOURNEY STEPPER ── */
+.journey-card { background:var(--dark2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-top:14px; }
+.journey-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.journey-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:#fff; }
+.journey-pct   { font-size:11px; font-weight:700; color:var(--gold); }
+.journey-track { height:3px; background:var(--dark3); border-radius:2px; margin-bottom:20px; overflow:hidden; }
+.journey-fill  { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--gold),var(--gold2)); }
+.journey-steps { display:flex; gap:0; position:relative; }
+.journey-step  { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+.journey-step::before { content:''; position:absolute; top:14px; left:50%; right:-50%; height:2px; background:var(--border); z-index:0; }
+.journey-step:last-child::before { display:none; }
+.journey-step.done::before  { background:var(--gold); }
+.step-dot  { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; border:2px solid var(--border); background:var(--dark); position:relative; z-index:1; transition:all .2s; }
+.journey-step.done  .step-dot { background:var(--gold); border-color:var(--gold); color:var(--dark); font-weight:700; }
+.journey-step.active .step-dot { border-color:var(--gold); color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.15); }
+.journey-step.soon  .step-dot { color:#334155; }
+.step-label { font-size:9.5px; color:var(--muted); text-align:center; margin-top:7px; line-height:1.4; max-width:70px; }
+.journey-step.done   .step-label { color:var(--light); }
+.journey-step.active .step-label { color:var(--gold); font-weight:600; }
+
+/* ── ACTIVITY FEED ── */
+.activity-card { background:var(--dark2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-top:14px; }
+.activity-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.activity-item { display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.activity-item:last-child { border-bottom:none; }
+.act-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.act-dot-pulse { box-shadow:0 0 0 3px rgba(34,197,94,.15); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.15)} 50%{box-shadow:0 0 0 5px rgba(34,197,94,.05)} }
+.act-body { flex:1; min-width:0; }
+.act-text  { font-size:12px; color:var(--light); line-height:1.4; }
+.act-meta  { font-size:10px; color:#334155; margin-top:2px; }
+.act-badge { font-size:9px; font-weight:700; padding:1px 7px; border-radius:6px; margin-left:auto; flex-shrink:0; align-self:flex-start; margin-top:2px; }
+
+/* ── BENCHMARK BADGE ── */
+.bench { font-size:9px; font-weight:700; padding:1px 7px; border-radius:6px; display:inline-block; margin-top:3px; }
+.bench-green  { background:rgba(34,197,94,.12); color:var(--green); }
+.bench-gold   { background:rgba(201,162,39,.12); color:var(--gold); }
+.bench-orange { background:rgba(249,115,22,.12); color:var(--orange); }
+
+/* ── BILLING MINI ── */
+.billing-mini { margin:0 10px 10px; background:var(--dark3); border:1px solid var(--border); border-radius:9px; padding:10px 12px; }
+.bm-row { display:flex; align-items:center; justify-content:space-between; }
+.bm-plan { font-size:11px; font-weight:700; color:var(--gold); }
+.bm-date { font-size:10px; color:var(--muted); }
+.bm-bar-track { height:3px; background:var(--dark); border-radius:2px; margin-top:7px; overflow:hidden; }
+.bm-bar-fill  { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--gold),var(--gold2)); width:72%; }
+
+/* ── TOOL HEADER ── */
+.tool-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.tool-header-left { display:flex; align-items:center; gap:12px; }
+.back-btn { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer; padding:6px 10px; border-radius:7px; border:1px solid var(--border); background:transparent; transition:all .15s; font-family:'Inter',sans-serif; }
+.back-btn:hover { color:var(--light); border-color:var(--border2); }
+.tool-header h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#fff; }
+.tool-header-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* ── STATS ROW ── */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.stat-card { background:var(--dark2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.stat-label { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:6px; }
+.stat-val   { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:#fff; }
+.stat-sub   { font-size:10px; color:var(--muted); margin-top:3px; }
+.up   { color:var(--green); }
+.warn { color:var(--orange); }
+
+/* ── CONTENT CARDS ── */
+.content-card { background:var(--dark2); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+.card-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.card-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.card-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:#fff; }
+.card-link  { font-size:11px; color:var(--gold); cursor:pointer; }
+
+/* ── LIST ── */
+.list-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.list-item:last-child { border-bottom:none; }
+.list-dot   { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.list-label { font-size:12px; color:var(--light); flex:1; }
+.list-val   { font-size:12px; font-weight:600; color:var(--muted); }
+
+/* ── BARS ── */
+.bar-row { margin-bottom:10px; }
+.bar-label { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px; }
+.bar-track { height:5px; background:var(--dark3); border-radius:3px; overflow:hidden; }
+.bar-fill  { height:100%; border-radius:3px; }
+
+/* ── CHIPS ── */
+.chip { display:inline-block; font-size:10px; font-weight:600; padding:3px 9px; border-radius:8px; margin:2px; }
+.chip-gold   { background:rgba(201,162,39,.12); color:var(--gold); }
+.chip-green  { background:rgba(34,197,94,.12);  color:var(--green); }
+.chip-blue   { background:rgba(96,165,250,.12); color:var(--blue); }
+.chip-purple { background:rgba(167,139,250,.12);color:var(--purple); }
+
+/* ── SUPPORT BUTTON ── */
+.support-fab {
+  position:fixed; bottom:24px; right:24px; z-index:300;
+  width:46px; height:46px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#8b6010);
+  border:none; cursor:pointer; font-size:20px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 20px rgba(201,162,39,.4);
+  transition:transform .2s, box-shadow .2s;
+}
+.support-fab:hover { transform:scale(1.1); box-shadow:0 6px 28px rgba(201,162,39,.55); }
+.support-fab-label {
+  position:absolute; right:52px; background:var(--dark2);
+  border:1px solid var(--border); border-radius:8px;
+  padding:5px 10px; font-size:11px; font-weight:600; color:var(--light);
+  white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s;
+}
+.support-fab:hover .support-fab-label { opacity:1; }
+
+.support-popup {
+  display:none; position:fixed; bottom:82px; right:24px; z-index:300;
+  width:320px; background:var(--dark2); border:1px solid var(--border);
+  border-radius:14px; box-shadow:0 16px 48px rgba(0,0,0,.7);
+  overflow:hidden; animation:fadeDown .18s ease;
+}
+.support-popup.open { display:block; }
+.sp-header {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(135deg,rgba(201,162,39,.08),transparent);
+}
+.sp-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:#fff; }
+.sp-close { font-size:16px; color:var(--muted); cursor:pointer; line-height:1; background:none; border:none; color:var(--muted); }
+.sp-close:hover { color:var(--light); }
+.sp-body { padding:16px; }
+.sp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:6px; }
+.sp-select {
+  width:100%; background:var(--dark3); border:1px solid var(--border);
+  border-radius:8px; padding:8px 10px; color:var(--light);
+  font-size:12px; font-family:'Inter',sans-serif; margin-bottom:12px; outline:none;
+}
+.sp-select:focus { border-color:var(--gold); }
+.sp-textarea {
+  width:100%; background:var(--dark3); border:1px solid var(--border);
+  border-radius:8px; padding:10px; color:var(--light); font-size:12px;
+  font-family:'Inter',sans-serif; resize:none; height:90px; outline:none; line-height:1.5;
+}
+.sp-textarea:focus { border-color:var(--gold); }
+.sp-footer { padding:0 16px 16px; display:flex; gap:8px; }
+.sp-send { flex:1; background:var(--gold); color:var(--dark); border:none; border-radius:8px; padding:9px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; transition:background .15s; }
+.sp-send:hover { background:var(--gold2); }
+.sp-cancel { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:9px 12px; font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; }
+.sp-cancel:hover { border-color:var(--border2); color:var(--light); }
+.sp-success { display:none; padding:24px 16px; text-align:center; }
+.sp-success-icon { font-size:36px; margin-bottom:10px; }
+.sp-success-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:#fff; margin-bottom:6px; }
+.sp-success-sub { font-size:11px; color:var(--muted); line-height:1.6; }
+
+/* ── MOBILE ── */
+.hamburger-btn { display:none; width:32px; height:32px; background:transparent; border:none; flex-direction:column; align-items:center; justify-content:center; gap:4.5px; cursor:pointer; padding:0; flex-shrink:0; }
+.hamburger-btn span { display:block; width:18px; height:1.5px; background:var(--light); border-radius:2px; transition:all .2s; }
+.sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(7,9,26,.8); z-index:199; backdrop-filter:blur(2px); }
+
+@media(max-width:768px) {
+  .hamburger-btn { display:flex; }
+  .sidebar { position:fixed; left:-240px; top:52px; height:calc(100% - 52px); z-index:200; width:230px; transition:left .25s ease; }
+  body.sidebar-open .sidebar { left:0; box-shadow:8px 0 32px rgba(0,0,0,.5); }
+  body.sidebar-open .sidebar-overlay { display:block; }
+  .project-switcher { display:none; }
+  .main { padding:16px 14px; }
+  .tools-grid-home { grid-template-columns:1fr; }
+  .stats-row { grid-template-columns:repeat(2,1fr); }
+  .card-row { grid-template-columns:1fr; }
+  .notif-dropdown { right:8px; width:280px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <button class="hamburger-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div class="logo">NEUROVIA <span>LABS</span></div>
+    <div class="project-switcher">
+      <div class="project-dot"></div>
+      <span class="project-name">Курс по нейросетям</span>
+      <span style="font-size:10px;color:var(--muted);margin-left:4px;">▾</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-icon" onclick="toggleNotif()" id="notif-btn">
+      🔔
+      <div class="notif-dot" id="notif-dot"></div>
+    </div>
+    <div class="avatar">Э</div>
+  </div>
+</div>
+
+<!-- NOTIFICATION DROPDOWN -->
+<div class="notif-dropdown" id="notif-dropdown">
+  <div class="nd-header">
+    <span class="nd-title">Уведомления</span>
+    <span class="nd-mark" onclick="markAllRead()">Прочитать все</span>
+  </div>
+  <div class="nd-item unread">
+    <div class="nd-type">Заявка</div>
+    <div class="nd-text">Новая заявка через квиз — <strong>Алина М.</strong></div>
+    <div class="nd-time">5 минут назад</div>
+    <div class="nd-cta">Посмотреть →</div>
+  </div>
+  <div class="nd-item unread">
+    <div class="nd-type">AI готов</div>
+    <div class="nd-text">Анализ конкурентов: найдено 15 новых за неделю</div>
+    <div class="nd-time">2 часа назад</div>
+    <div class="nd-cta">Открыть отчёт →</div>
+  </div>
+  <div class="nd-item">
+    <div class="nd-type">Биллинг</div>
+    <div class="nd-text">Подписка Pro истекает через <strong>23 дня</strong></div>
+    <div class="nd-time">2 дня назад</div>
+    <div class="nd-cta">Продлить →</div>
+  </div>
+</div>
+
+<!-- APP BODY -->
+<div class="app-body">
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Главная</div>
+      <div class="nav-item active" id="nav-home" onclick="showView('home')">
+        <span class="icon">🏠</span> Dashboard
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Инструменты</div>
+      <div class="nav-item" id="nav-snr" onclick="showView('snr')">
+        <span class="icon">🚀</span> SNR Platform
+        <span class="nav-badge badge-ready">✓</span>
+      </div>
+      <div class="nav-item" id="nav-competitor" onclick="showView('competitor')">
+        <span class="icon">🔬</span> Анализ конкурентов
+        <span class="nav-badge badge-ready">✓</span>
+      </div>
+      <div class="nav-item" id="nav-finmodel" onclick="showView('finmodel')">
+        <span class="icon">💰</span> Финансовая модель
+        <span class="nav-badge badge-ready">✓</span>
+      </div>
+      <div class="nav-item" id="nav-content" onclick="showView('content')">
+        <span class="icon">✍️</span> Контент Кит
+        <span class="nav-badge badge-beta">β</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Операции</div>
+      <div class="nav-item" id="nav-orders" onclick="showView('orders')">
+        <span class="icon">📦</span> Заказы
+        <span class="nav-badge badge-count">3</span>
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="billing-mini">
+        <div class="bm-row">
+          <span class="bm-plan">Pro</span>
+          <span class="bm-date">до 15 мая</span>
+        </div>
+        <div class="bm-bar-track"><div class="bm-bar-fill"></div></div>
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="showView('settings')">
+        <span class="icon">⚙️</span> Настройки
+      </div>
+      <div class="user-info">
+        <div class="avatar" style="width:26px;height:26px;font-size:10px;">Э</div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--light);">Эльвира К.</div>
+          <div style="font-size:9px;color:var(--muted);">Pro · до 15 мая</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HOME -->
+    <div class="view active" id="view-home">
+      <div class="welcome-bar">
+        <div>
+          <h1>Добро пожаловать, Эльвира 👋</h1>
+          <p>Вторник, 22 апреля 2026 · Курс по нейросетям</p>
+        </div>
+        <button class="btn btn-gold" onclick="showView('competitor')">⚡ Следующий шаг →</button>
+      </div>
+
+      <div class="nba">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+          <div class="nba-icon">✦</div>
+          <div>
+            <div class="nba-label">Рекомендация AI</div>
+            <div class="nba-text">Финмодель готова. Проверь конкурентоспособность цены</div>
+            <div class="nba-sub">Твоя цена — 29 000 ₸/мес. Анализ покажет есть ли место на рынке.</div>
+            <div class="nba-progress-wrap">
+              <div class="nba-progress-meta"><span>Анализ конкурентов</span><span class="nba-progress-pct">62% выполнено</span></div>
+              <div class="nba-progress-track"><div class="nba-progress-fill" style="width:62%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button class="btn btn-gold" onclick="showView('competitor')" style="font-size:11px;">→ Открыть анализ</button>
+          <button class="btn btn-ghost">Пропустить</button>
+        </div>
+      </div>
+
+      <div class="tools-grid-home">
+
+        <div class="tool-card-home" onclick="showView('snr')">
+          <div class="tc-top">
+            <div class="tc-icon" style="background:rgba(201,162,39,.12);">🚀</div>
+            <span class="tc-status status-ok">✓ Активна</span>
+          </div>
+          <div class="tc-name">SNR Platform</div>
+          <div class="tc-desc">Квиз, воронка, лендинг — всё настроено и работает</div>
+          <div class="tc-chips">
+            <span class="tc-chip chip-gold">📋 Квиз</span>
+            <span class="tc-chip chip-gold">⚡ Воронка</span>
+            <span class="tc-chip chip-green">🤖 Telegram-бот</span>
+          </div>
+          <div class="tc-metric">
+            <div>
+              <div class="tc-metric-val">3</div>
+              <div class="tc-metric-label">новых заявки сегодня</div>
+            </div>
+            <span class="tc-arrow">→</span>
+          </div>
+        </div>
+
+        <div class="tool-card-home" onclick="showView('competitor')">
+          <div class="tc-top">
+            <div class="tc-icon" style="background:rgba(96,165,250,.12);">🔬</div>
+            <span class="tc-status status-warn">⚠ Обновить</span>
+          </div>
+          <div class="tc-name">Анализ конкурентов</div>
+          <div class="tc-desc">За неделю появилось 15 новых конкурентов в нише</div>
+          <div class="tc-chips">
+            <span class="tc-chip chip-blue">🔬 NOVA AI</span>
+            <span class="tc-chip chip-blue">📊 SWOT</span>
+            <span class="tc-chip chip-purple">📄 PDF-отчёт</span>
+          </div>
+          <div class="tc-metric">
+            <div>
+              <div class="tc-metric-val" style="color:var(--orange);">15</div>
+              <div class="tc-metric-label">новых за неделю</div>
+            </div>
+            <span class="tc-arrow">→</span>
+          </div>
+        </div>
+
+        <div class="tool-card-home" onclick="showView('finmodel')">
+          <div class="tc-top">
+            <div class="tc-icon" style="background:rgba(34,197,94,.12);">💰</div>
+            <span class="tc-status status-ok">✓ Готова</span>
+          </div>
+          <div class="tc-name">Финансовая модель</div>
+          <div class="tc-desc">Прогноз на 12 месяцев · налоги КЗ учтены</div>
+          <div class="tc-chips">
+            <span class="tc-chip chip-green">🧾 СНР</span>
+            <span class="tc-chip chip-green">💳 Kaspi</span>
+            <span class="tc-chip chip-gold">📈 P&L</span>
+          </div>
+          <div class="tc-metric">
+            <div>
+              <div class="tc-metric-val" style="color:var(--green);">87K ₸</div>
+              <div class="tc-metric-label">прогноз / мес ↑</div>
+            </div>
+            <span class="tc-arrow">→</span>
+          </div>
+        </div>
+
+        <div class="tool-card-home" onclick="showView('content')">
+          <div class="tc-top">
+            <div class="tc-icon" style="background:rgba(167,139,250,.12);">✍️</div>
+            <span class="tc-status status-beta">β Beta</span>
+          </div>
+          <div class="tc-name">Контент Кит</div>
+          <div class="tc-desc">Медиастудия: аватар, озвучка, AI-обложки</div>
+          <div class="tc-chips">
+            <span class="tc-chip chip-purple">🎭 D-ID</span>
+            <span class="tc-chip chip-purple">🔊 ElevenLabs</span>
+            <span class="tc-chip chip-blue">🖼 Jina AI</span>
+          </div>
+          <div class="tc-metric">
+            <div>
+              <div class="tc-metric-val">12</div>
+              <div class="tc-metric-label">постов в плане</div>
+            </div>
+            <span class="tc-arrow">→</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- JOURNEY STEPPER -->
+      <div class="journey-card">
+        <div class="journey-header">
+          <span class="journey-title">🎯 Путь к первой продаже</span>
+          <span class="journey-pct">2 из 5 шагов · 40%</span>
+        </div>
+        <div class="journey-track"><div class="journey-fill" style="width:40%;"></div></div>
+        <div class="journey-steps">
+          <div class="journey-step done">
+            <div class="step-dot">✓</div>
+            <div class="step-label">Финмодель готова</div>
+          </div>
+          <div class="journey-step done">
+            <div class="step-dot">✓</div>
+            <div class="step-label">Воронка настроена</div>
+          </div>
+          <div class="journey-step active">
+            <div class="step-dot">→</div>
+            <div class="step-label">Анализ конкурентов</div>
+          </div>
+          <div class="journey-step soon">
+            <div class="step-dot">4</div>
+            <div class="step-label">Контент-план</div>
+          </div>
+          <div class="journey-step soon">
+            <div class="step-dot">5</div>
+            <div class="step-label">Первая заявка</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY FEED -->
+      <div class="activity-card">
+        <div class="activity-header">
+          <span class="card-title">Лента событий</span>
+          <span class="card-link">Все →</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot act-dot-pulse" style="background:var(--green);"></div>
+          <div class="act-body">
+            <div class="act-text"><strong>Алина М.</strong> оставила заявку через квиз</div>
+            <div class="act-meta">SNR Platform · 5 минут назад</div>
+          </div>
+          <span class="act-badge" style="background:rgba(34,197,94,.12);color:var(--green);">новая</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot" style="background:var(--gold);"></div>
+          <div class="act-body">
+            <div class="act-text">NOVA завершила анализ: <strong>15 новых конкурентов</strong></div>
+            <div class="act-meta">Анализ конкурентов · 2 часа назад</div>
+          </div>
+          <span class="act-badge" style="background:rgba(201,162,39,.12);color:var(--gold);">AI</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot" style="background:var(--blue);"></div>
+          <div class="act-body">
+            <div class="act-text">Финмодель обновлена — прогноз <strong>87 000 ₸/мес</strong></div>
+            <div class="act-meta">Финансовая модель · вчера</div>
+          </div>
+          <span class="act-badge" style="background:rgba(96,165,250,.12);color:var(--blue);">авто</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot" style="background:var(--muted);"></div>
+          <div class="act-body">
+            <div class="act-text">Добавлено <strong>12 постов</strong> в контент-план</div>
+            <div class="act-meta">Контент Кит · 2 дня назад</div>
+          </div>
+          <span class="act-badge" style="background:rgba(148,163,184,.1);color:var(--muted);">план</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SNR -->
+    <div class="view" id="view-snr">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div>
+            <h2>🚀 SNR Platform</h2>
+            <div class="tool-header-sub">Квиз · Воронка · Лендинг · Рилсы</div>
+          </div>
+        </div>
+        <button class="btn btn-gold">+ Новый проект</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Заявок сегодня</div><div class="stat-val">3</div><div class="stat-sub up">↑ +2 вчера</div><span class="bench bench-green">топ 25% в нише</span></div>
+        <div class="stat-card"><div class="stat-label">Конверсия квиза</div><div class="stat-val">18%</div><div class="stat-sub up">↑ выше нормы</div><span class="bench bench-green">норма 12%</span></div>
+        <div class="stat-card"><div class="stat-label">Лендингов</div><div class="stat-val">2</div><div class="stat-sub">активных</div><span class="bench bench-gold">средний 1.4</span></div>
+        <div class="stat-card"><div class="stat-label">Воронка</div><div class="stat-val">✓</div><div class="stat-sub up">настроена</div><span class="bench bench-green">готова к запуску</span></div>
+      </div>
+      <div class="card-row">
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Воронка продаж</span><span class="card-link">Редактировать →</span></div>
+          <div class="bar-row"><div class="bar-label"><span>Лид-магнит</span><span style="color:var(--light);">143 чел.</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--gold);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Трипвайер</span><span style="color:var(--light);">38 чел.</span></div><div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--blue);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Основной продукт</span><span style="color:var(--light);">9 чел.</span></div><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--green);"></div></div></div>
+        </div>
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Последние заявки</span><span class="card-link">Все →</span></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--green);box-shadow:0 0 5px var(--green);"></div><div class="list-label"><strong>Алина М.</strong> — через квиз</div><div class="list-val">5 мин</div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--gold);box-shadow:0 0 5px var(--gold);"></div><div class="list-label"><strong>Дмитрий К.</strong> — лендинг</div><div class="list-val">1 ч</div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--blue);box-shadow:0 0 5px var(--blue);"></div><div class="list-label"><strong>Самал Е.</strong> — через квиз</div><div class="list-val">3 ч</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-title-row"><span class="card-title">Инструменты платформы</span></div>
+        <span class="chip chip-gold">📋 Квиз</span>
+        <span class="chip chip-gold">⚡ Воронка</span>
+        <span class="chip chip-gold">📄 Лендинг</span>
+        <span class="chip chip-gold">🎯 Рилсы</span>
+        <span class="chip chip-blue">🔍 Анализ lite</span>
+        <span class="chip chip-green">✉️ Telegram-бот</span>
+      </div>
+    </div>
+
+    <!-- COMPETITOR -->
+    <div class="view" id="view-competitor">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div>
+            <h2>🔬 Анализ конкурентов</h2>
+            <div class="tool-header-sub">Последний анализ: 2 часа назад · 17 разделов</div>
+          </div>
+        </div>
+        <button class="btn btn-gold">+ Новый анализ</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Конкурентов</div><div class="stat-val">24</div><div class="stat-sub warn">+15 за неделю ⚠</div><span class="bench bench-orange">быстрый рост</span></div>
+        <div class="stat-card"><div class="stat-label">Твоя позиция</div><div class="stat-val">#3</div><div class="stat-sub">в нише КЗ</div><span class="bench bench-green">топ 30% рынка</span></div>
+        <div class="stat-card"><div class="stat-label">Средняя цена рынка</div><div class="stat-val">31K ₸</div><div class="stat-sub up">твоя 29K ✓</div><span class="bench bench-green">ниже рынка</span></div>
+        <div class="stat-card"><div class="stat-label">SWOT-оценка</div><div class="stat-val">7.4</div><div class="stat-sub">из 10</div><span class="bench bench-gold">выше среднего</span></div>
+      </div>
+      <div class="card-row">
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Топ конкуренты</span><span class="card-link">PDF-экспорт →</span></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--red);"></div><div class="list-label">Skillbox KZ</div><div class="list-val" style="color:var(--red);">сильный</div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--orange);"></div><div class="list-label">GeekBrains KZ</div><div class="list-val" style="color:var(--orange);">средний</div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--gold);"></div><div class="list-label">Local Academy</div><div class="list-val" style="color:var(--gold);">слабый</div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--green);"></div><div class="list-label">NeuroKZ</div><div class="list-val" style="color:var(--green);">новый</div></div>
+        </div>
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">SWOT — твои позиции</span></div>
+          <div class="bar-row"><div class="bar-label"><span style="color:var(--green);">Сильные стороны</span><span>8.1</span></div><div class="bar-track"><div class="bar-fill" style="width:81%;background:var(--green);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span style="color:var(--blue);">Возможности</span><span>7.5</span></div><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--blue);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span style="color:var(--orange);">Слабые стороны</span><span>5.2</span></div><div class="bar-track"><div class="bar-fill" style="width:52%;background:var(--orange);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span style="color:var(--red);">Угрозы</span><span>4.8</span></div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--red);"></div></div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-title-row"><span class="card-title">NOVA-чат — задай вопрос по отчёту</span></div>
+        <div style="background:var(--dark3);border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">🤖 NOVA</div>
+          <div style="font-size:13px;color:var(--light);line-height:1.6;">Твоя цена 29 000 ₸ ниже средней по рынку (31 000 ₸) — конкурентное преимущество. Рекомендую сфокусироваться на AI-фишках, которых нет у Skillbox KZ.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input placeholder="Спроси NOVA о конкурентах…" style="flex:1;background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text);outline:none;font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(201,162,39,.5)'" onblur="this.style.borderColor='var(--border)'" />
+          <button class="btn btn-gold" style="font-size:13px;">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINMODEL -->
+    <div class="view" id="view-finmodel">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div>
+            <h2>💰 Финансовая модель</h2>
+            <div class="tool-header-sub">Обновлено вчера · Налоги КЗ: СНР · Kaspi-комиссия учтена</div>
+          </div>
+        </div>
+        <button class="btn btn-gold">Экспорт PDF</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Прогноз / мес</div><div class="stat-val" style="color:var(--green);">87K ₸</div><div class="stat-sub up">↑ план выполнен</div></div>
+        <div class="stat-card"><div class="stat-label">CAC</div><div class="stat-val">4 200 ₸</div><div class="stat-sub">стоимость клиента</div></div>
+        <div class="stat-card"><div class="stat-label">LTV</div><div class="stat-val">58K ₸</div><div class="stat-sub up">LTV/CAC = 13.8 ✓</div></div>
+        <div class="stat-card"><div class="stat-label">Runway</div><div class="stat-val">8 мес</div><div class="stat-sub">запас прочности</div></div>
+      </div>
+      <div class="card-row">
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Прогноз P&L — 3 мес</span></div>
+          <div class="bar-row"><div class="bar-label"><span>Апрель</span><span style="color:var(--green);">72K ₸</span></div><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--green);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Май</span><span style="color:var(--green);">87K ₸</span></div><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--green);"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Июнь (прогноз)</span><span style="color:var(--gold);">104K ₸</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--gold);"></div></div></div>
+        </div>
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Налоги и комиссии</span></div>
+          <div class="list-item"><div class="list-label">СНР (3%)</div><div class="list-val">2 610 ₸</div></div>
+          <div class="list-item"><div class="list-label">Kaspi-комиссия (1.8%)</div><div class="list-val">1 566 ₸</div></div>
+          <div class="list-item"><div class="list-label">Соц. взносы</div><div class="list-val">4 300 ₸</div></div>
+          <div class="list-item"><div class="list-label" style="font-weight:600;color:var(--light);">Чистая прибыль</div><div class="list-val" style="color:var(--green);font-weight:700;">78 524 ₸</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT KIT -->
+    <div class="view" id="view-content">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div>
+            <h2>✍️ Контент Кит</h2>
+            <div class="tool-header-sub">D-ID · ElevenLabs · Replicate &nbsp;<span class="chip chip-gold">β Beta</span></div>
+          </div>
+        </div>
+        <button class="btn btn-gold">+ Создать контент</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Постов в плане</div><div class="stat-val">12</div><div class="stat-sub">на эту неделю</div></div>
+        <div class="stat-card"><div class="stat-label">Аватаров</div><div class="stat-val">3</div><div class="stat-sub">D-ID видео</div></div>
+        <div class="stat-card"><div class="stat-label">Озвучек</div><div class="stat-val">7</div><div class="stat-sub">ElevenLabs</div></div>
+        <div class="stat-card"><div class="stat-label">Обложек</div><div class="stat-val">24</div><div class="stat-sub">Replicate AI</div></div>
+      </div>
+      <div class="card-row">
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Инструменты студии</span></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--purple);"></div><div class="list-label">🎬 D-ID — говорящий аватар</div><div class="list-val"><span class="chip chip-green">Готово</span></div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--blue);"></div><div class="list-label">🔊 ElevenLabs — озвучка RU</div><div class="list-val"><span class="chip chip-green">Готово</span></div></div>
+          <div class="list-item"><div class="list-dot" style="background:var(--gold);"></div><div class="list-label">🖼️ Replicate — обложки AI</div><div class="list-val"><span class="chip chip-green">Готово</span></div></div>
+        </div>
+        <div class="content-card">
+          <div class="card-title-row"><span class="card-title">Контент-план</span><span class="card-link">Все посты →</span></div>
+          <div class="list-item"><div class="list-label">Пост: «5 ошибок при запуске курса»</div><div class="list-val" style="color:var(--green);">сегодня</div></div>
+          <div class="list-item"><div class="list-label">Рилс: демо аватара</div><div class="list-val">завтра</div></div>
+          <div class="list-item"><div class="list-label">Пост: кейс клиента</div><div class="list-val">пт</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="view" id="view-orders">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div><h2>📦 Заказы</h2><div class="tool-header-sub">3 новых заказа требуют внимания</div></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="list-item"><div class="list-dot" style="background:var(--green);box-shadow:0 0 5px var(--green);"></div><div class="list-label"><strong>Алина М.</strong> — Курс по нейросетям · 29 000 ₸</div><div class="list-val" style="color:var(--green);">новый</div></div>
+        <div class="list-item"><div class="list-dot" style="background:var(--green);box-shadow:0 0 5px var(--green);"></div><div class="list-label"><strong>Дмитрий К.</strong> — Курс по нейросетям · 29 000 ₸</div><div class="list-val" style="color:var(--green);">новый</div></div>
+        <div class="list-item"><div class="list-dot" style="background:var(--gold);"></div><div class="list-label"><strong>Самал Е.</strong> — Курс по нейросетям · 29 000 ₸</div><div class="list-val" style="color:var(--gold);">ожидает</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="tool-header">
+        <div class="tool-header-left">
+          <button class="back-btn" onclick="showView('home')">← Dashboard</button>
+          <div><h2>⚙️ Настройки</h2></div>
+        </div>
+      </div>
+      <div class="content-card">
+        <div class="card-title-row"><span class="card-title">Профиль</span></div>
+        <div class="list-item"><div class="list-label">Имя</div><div class="list-val">Эльвира К.</div></div>
+        <div class="list-item"><div class="list-label">Email</div><div class="list-val">elvira@example.com</div></div>
+        <div class="list-item"><div class="list-label">Тариф</div><div class="list-val" style="color:var(--gold);">Pro · до 15 мая</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUPPORT FAB -->
+<button class="support-fab" onclick="toggleSupport()">
+  <span class="support-fab-label">Написать администратору</span>
+  💬
+</button>
+
+<!-- SUPPORT POPUP -->
+<div class="support-popup" id="support-popup">
+  <div class="sp-header">
+    <span class="sp-title">Написать администратору</span>
+    <button class="sp-close" onclick="toggleSupport()">✕</button>
+  </div>
+  <div id="sp-form">
+    <div class="sp-body">
+      <div class="sp-label">Тема</div>
+      <select class="sp-select" id="sp-topic">
+        <option value="">Выберите тему...</option>
+        <option value="analysis">Вопрос по анализу</option>
+        <option value="tool">Инструмент не работает</option>
+        <option value="billing">Оплата / подписка</option>
+        <option value="other">Другое</option>
+      </select>
+      <div class="sp-label">Сообщение</div>
+      <textarea class="sp-textarea" id="sp-text" placeholder="Опишите ситуацию..."></textarea>
+    </div>
+    <div class="sp-footer">
+      <button class="sp-cancel" onclick="toggleSupport()">Отмена</button>
+      <button class="sp-send" onclick="sendSupport()">Отправить →</button>
+    </div>
+  </div>
+  <div class="sp-success" id="sp-success">
+    <div class="sp-success-icon">✅</div>
+    <div class="sp-success-title">Сообщение отправлено!</div>
+    <div class="sp-success-sub">Администратор ответит вам<br>в течение нескольких часов.</div>
+  </div>
+</div>
+
+<script>
+  const views = ['home','snr','competitor','finmodel','content','orders','settings'];
+
+  function showView(name) {
+    views.forEach(v => {
+      document.getElementById('view-' + v).classList.remove('active');
+      const nav = document.getElementById('nav-' + v);
+      if (nav) nav.classList.remove('active');
+    });
+    document.getElementById('view-' + name).classList.add('active');
+    const nav = document.getElementById('nav-' + name);
+    if (nav) nav.classList.add('active');
+    document.querySelector('.main').scrollTop = 0;
+    if (window.innerWidth <= 768) document.body.classList.remove('sidebar-open');
+  }
+
+  function toggleSidebar() { document.body.classList.toggle('sidebar-open'); }
+
+  function toggleNotif() { document.getElementById('notif-dropdown').classList.toggle('open'); }
+
+  function markAllRead() {
+    document.querySelectorAll('.nd-item.unread').forEach(el => el.classList.remove('unread'));
+    document.getElementById('notif-dot').style.display = 'none';
+    document.getElementById('notif-dropdown').classList.remove('open');
+  }
+
+  document.addEventListener('click', e => {
+    const dd = document.getElementById('notif-dropdown');
+    const btn = document.getElementById('notif-btn');
+    if (!dd.contains(e.target) && !btn.contains(e.target)) dd.classList.remove('open');
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) document.body.classList.remove('sidebar-open');
+  });
+
+  function toggleSupport() {
+    const popup = document.getElementById('support-popup');
+    popup.classList.toggle('open');
+    if (!popup.classList.contains('open')) {
+      document.getElementById('sp-form').style.display = '';
+      document.getElementById('sp-success').style.display = '';
+      document.getElementById('sp-success').style.display = 'none';
+      document.getElementById('sp-topic').value = '';
+      document.getElementById('sp-text').value = '';
+    }
+  }
+
+  function sendSupport() {
+    const topic = document.getElementById('sp-topic').value;
+    const text  = document.getElementById('sp-text').value.trim();
+    if (!topic || !text) {
+      document.getElementById('sp-text').style.borderColor = 'var(--red)';
+      document.getElementById('sp-topic').style.borderColor = !topic ? 'var(--red)' : '';
+      setTimeout(() => {
+        document.getElementById('sp-text').style.borderColor = '';
+        document.getElementById('sp-topic').style.borderColor = '';
+      }, 1500);
+      return;
+    }
+    document.getElementById('sp-form').style.display = 'none';
+    document.getElementById('sp-success').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('support-popup').classList.remove('open');
+      document.getElementById('sp-form').style.display = '';
+      document.getElementById('sp-success').style.display = 'none';
+      document.getElementById('sp-topic').value = '';
+      document.getElementById('sp-text').value = '';
+    }, 3000);
+  }
+</script>
+</body>
+</html>

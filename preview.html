@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neurovia Labs — AI-платформа для бизнеса Казахстана</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .syne { font-family: 'Syne', sans-serif; }
+    .gold { color: #c9a227; }
+    .bg-brand { background: #07091a; }
+    .bg-card  { background: #0f1424; }
+    .bg-card2 { background: #151b30; }
+    .border-brand { border-color: #1e2540; }
+    .btn-gold { background: #c9a227; color: #07091a; font-weight: 700; }
+    .btn-gold:hover { background: #e8c040; }
+    .hero-glow {
+      background: radial-gradient(ellipse 800px 500px at 50% 0%, rgba(201,162,39,0.1) 0%, transparent 70%);
+    }
+
+    /* ── cart button ── */
+    .cart-btn {
+      background: #c9a227;
+      color: #07091a;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .cart-btn:hover { background: #e8c040; transform: scale(1.02); }
+    .cart-btn.in-cart {
+      background: rgba(34,197,94,0.12);
+      color: #22c55e;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+    .cart-btn.in-cart:hover { background: rgba(34,197,94,0.2); transform: scale(1.02); }
+
+    /* ── floating cart ── */
+    #cart-float {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #0f1424;
+      border: 1px solid rgba(201,162,39,0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.6);
+      animation: slideUp .25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(12px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    #cart-float .pay-btn {
+      background: #c9a227;
+      color: #07091a;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    #cart-float .pay-btn:hover { background: #e8c040; }
+
+    /* ── upsell banner ── */
+    #upsell-banner {
+      background: #07091a;
+      padding: 0 24px 32px;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    #upsell-banner[style*="block"] { animation: fadeIn .3s ease; }
+  </style>
+</head>
+
+<body class="bg-brand text-gray-200" style="background:#07091a">
+
+<!-- HEADER -->
+<header class="border-b sticky top-0 z-50 border-brand" style="background:rgba(7,9,26,0.95);backdrop-filter:blur(12px);border-color:#1e2540">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="syne font-extrabold text-xl text-white tracking-wide">NEUROVIA <span class="gold">LABS</span></div>
+    <nav class="flex gap-8 items-center">
+      <a href="#hero" class="text-sm text-gray-400 hover:text-white transition">Главная</a>
+      <div class="relative group">
+        <button class="text-sm text-gray-400 hover:text-white transition">Продукты ▼</button>
+        <div class="absolute hidden group-hover:block rounded-lg shadow-2xl py-2 w-52" style="background:#0f1424;border:1px solid #1e2540">
+          <a href="#platform"   class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">SNR Platform</a>
+          <a href="#competitor" class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Анализ конкурентов</a>
+          <a href="#finmodel"   class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Финансовая модель</a>
+          <a href="#content"    class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Контент кит</a>
+        </div>
+      </div>
+      <a href="#pricing" class="text-sm text-gray-400 hover:text-white transition">Цены</a>
+      <a href="#pricing" class="text-sm text-gray-400 hover:text-white transition">Войти</a>
+      <button class="btn-gold px-5 py-2 rounded-lg text-sm transition" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Начать бесплатно</button>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="hero" class="hero-glow py-28 relative overflow-hidden" style="background:#07091a">
+  <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+    <div class="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full text-xs font-semibold tracking-widest uppercase" style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);color:#c9a227">
+      ● Казахстан · СНГ · Азия · 2026
+    </div>
+    <h1 class="syne text-5xl md:text-6xl font-extrabold mb-6 text-white leading-tight">
+      Первая AI-платформа<br>для бизнеса <span class="gold">Казахстана</span><br>и СНГ
+    </h1>
+    <p class="text-lg text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+      Анализ конкурентов, финмодель с налогами КЗ, контент-автоматизация и воронка продаж —
+      всё в одном кабинете. Один логин вместо 5–7 разных сервисов.
+    </p>
+    <div class="flex justify-center gap-4 flex-wrap">
+      <button class="btn-gold px-8 py-3.5 rounded-xl transition text-base" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+        Начать бесплатно →
+      </button>
+      <button class="border-2 text-gray-300 px-8 py-3.5 rounded-xl transition text-base hover:border-yellow-500 hover:text-white" style="border-color:#1e2540">
+        Смотреть демо
+      </button>
+    </div>
+    <!-- Proof bar -->
+    <div class="flex justify-center gap-10 mt-14 pt-10 flex-wrap" style="border-top:1px solid #1e2540">
+      <div class="text-center">
+        <div class="syne text-2xl font-extrabold gold">4</div>
+        <div class="text-xs text-gray-500 mt-1">AI-инструмента<br>в одной подписке</div>
+      </div>
+      <div class="text-center">
+        <div class="syne text-2xl font-extrabold gold">$50</div>
+        <div class="text-xs text-gray-500 mt-1">старт вместо<br>$500+ у HubSpot</div>
+      </div>
+      <div class="text-center">
+        <div class="syne text-2xl font-extrabold gold">КЗ</div>
+        <div class="text-xs text-gray-500 mt-1">налоги СНР/ОУР<br>и Kaspi-комиссия</div>
+      </div>
+      <div class="text-center">
+        <div class="syne text-2xl font-extrabold gold">20 мин</div>
+        <div class="text-xs text-gray-500 mt-1">до готового<br>анализа конкурентов</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ДЛЯ КОГО -->
+<section class="py-20" style="background:#0f1424">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12">
+      <div class="inline-block mb-4 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase" style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);color:#c9a227">Для кого</div>
+      <h2 class="syne text-3xl font-extrabold text-white mb-3">Кто работает с Neurovia Labs</h2>
+      <p class="text-gray-400 text-base">Разные задачи — разные инструменты из одной платформы</p>
+    </div>
+    <div class="grid md:grid-cols-4 gap-5">
+      <div class="p-6 rounded-xl border transition hover:border-yellow-500/40" style="background:#151b30;border-color:#1e2540">
+        <div class="text-4xl mb-3">🧑‍🎨</div>
+        <h3 class="syne font-bold text-base mb-2 text-white">Ремесленник</h3>
+        <p class="text-xs text-gray-400 mb-3">Коуч, психолог, нутрициолог, дизайнер</p>
+        <p class="text-sm font-medium" style="color:#c9a227">💬 «Хочу зарабатывать больше, не работая больше»</p>
+        <p class="text-gray-500 text-xs mt-3">MRR: $200–2 000</p>
+      </div>
+      <div class="p-6 rounded-xl border transition hover:border-yellow-500/40" style="background:#151b30;border-color:#1e2540">
+        <div class="text-4xl mb-3">🚀</div>
+        <h3 class="syne font-bold text-base mb-2 text-white">Стартапер</h3>
+        <p class="text-xs text-gray-400 mb-3">Запускаю первый бизнес</p>
+        <p class="text-sm font-medium" style="color:#c9a227">💬 «Хочу проверить идею и не прогореть»</p>
+        <p class="text-gray-500 text-xs mt-3">MRR: $0–500</p>
+      </div>
+      <div class="p-6 rounded-xl border transition hover:border-yellow-500/40" style="background:#151b30;border-color:#1e2540">
+        <div class="text-4xl mb-3">🏪</div>
+        <h3 class="syne font-bold text-base mb-2 text-white">Предприниматель</h3>
+        <p class="text-xs text-gray-400 mb-3">Команда 1–15 человек</p>
+        <p class="text-sm font-medium" style="color:#c9a227">💬 «Хочу выйти из операционки»</p>
+        <p class="text-gray-500 text-xs mt-3">MRR: $10k–100k</p>
+      </div>
+      <div class="p-6 rounded-xl border transition hover:border-yellow-500/40" style="background:#151b30;border-color:#1e2540">
+        <div class="text-4xl mb-3">🏢</div>
+        <h3 class="syne font-bold text-base mb-2 text-white">Системный CEO</h3>
+        <p class="text-xs text-gray-400 mb-3">15+ сотрудников, стратег</p>
+        <p class="text-sm font-medium" style="color:#c9a227">💬 «Хочу аналитику для нового рынка»</p>
+        <p class="text-gray-500 text-xs mt-3">MRR: $100k+</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПРОДУКТЫ -->
+<section id="products" class="py-20" style="background:#07091a">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12">
+      <div class="inline-block mb-4 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase" style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);color:#c9a227">Продукты</div>
+      <h2 class="syne text-4xl font-extrabold text-white mb-3">4 инструмента. Один кабинет.</h2>
+      <p class="text-gray-400 text-base">Купите нужный инструмент отдельно — или возьмите всё по тарифу</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+
+      <!-- SNR Platform -->
+      <div id="platform" class="p-8 rounded-xl border-l-4 border transition hover:border-yellow-500/40" style="background:#0f1424;border-color:#1e2540;border-left-color:#c9a227">
+        <div class="text-4xl mb-3">🚀</div>
+        <h3 class="syne font-bold text-xl mb-2 text-white">SNR Platform</h3>
+        <p class="text-gray-400 text-sm mb-4 leading-relaxed">Центр управления для экспертов — всё на одной странице. Квиз-онбординг → воронка продаж → лендинг за 30 минут без найма разработчика.</p>
+        <ul class="text-sm text-gray-300 space-y-2 mb-5">
+          <li><span style="color:#c9a227">→</span> WhatsApp / Telegram / Instagram из одного окна</li>
+          <li><span style="color:#c9a227">→</span> Воронка продаж и продуктовые страницы</li>
+          <li><span style="color:#c9a227">→</span> Встроенный lite-анализ конкурентов</li>
+        </ul>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #1e2540;">
+          <div>
+            <span class="syne font-extrabold text-white" style="font-size:22px;">$29</span>
+            <span class="text-gray-500 text-xs">/мес</span>
+            <div class="text-gray-600 text-xs mt-0.5">Подписка · отменить в любой момент</div>
+          </div>
+          <button id="btn-snr" class="cart-btn" onclick="toggleCart('snr','SNR Platform',29,'мес')">В корзину</button>
+        </div>
+      </div>
+
+      <!-- Анализ конкурентов -->
+      <div id="competitor" class="p-8 rounded-xl border-l-4 border transition hover:border-yellow-500/40" style="background:#0f1424;border-color:#1e2540;border-left-color:#c9a227">
+        <div class="text-4xl mb-3">🔍</div>
+        <h3 class="syne font-bold text-xl mb-2 text-white">Анализ конкурентов</h3>
+        <p class="text-gray-400 text-sm mb-4 leading-relaxed">Полный AI-анализ за 20 минут. Описываете продукт — Jina находит конкурентов по всему интернету. 17 разделов: рынок, SWOT, цены, стратегия.</p>
+        <ul class="text-sm text-gray-300 space-y-2 mb-5">
+          <li><span style="color:#c9a227">→</span> Автопоиск конкурентов: Google, Yandex, G2, Capterra</li>
+          <li><span style="color:#c9a227">→</span> NOVA-чат — задавай вопросы прямо в отчёте</li>
+          <li><span style="color:#c9a227">→</span> PDF-экспорт полного анализа</li>
+        </ul>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #1e2540;">
+          <div>
+            <span class="syne font-extrabold text-white" style="font-size:22px;">$29</span>
+            <span class="text-gray-500 text-xs"> / 1 анализ</span>
+            <div class="text-gray-600 text-xs mt-0.5">Разовый доступ · результат навсегда</div>
+          </div>
+          <button id="btn-competitor" class="cart-btn" onclick="toggleCart('competitor','Анализ конкурентов',29,'разовый')">В корзину</button>
+        </div>
+      </div>
+
+      <!-- Финансовая модель -->
+      <div id="finmodel" class="p-8 rounded-xl border-l-4 border transition hover:border-yellow-500/40" style="background:#0f1424;border-color:#1e2540;border-left-color:#c9a227">
+        <div class="text-4xl mb-3">📊</div>
+        <h3 class="syne font-bold text-xl mb-2 text-white">Финансовая модель</h3>
+        <p class="text-gray-400 text-sm mb-4 leading-relaxed">Единственная финмодель в СНГ с казахстанскими налогами. СНР, ОУР, ОПВР, Kaspi-комиссия. P&L, cashflow, 12-месячный прогноз.</p>
+        <ul class="text-sm text-gray-300 space-y-2 mb-5">
+          <li><span style="color:#c9a227">→</span> Налоги КЗ/РУ: СНР, ОУР, ОПВР, соц. взносы</li>
+          <li><span style="color:#c9a227">→</span> CAC, LTV, Runway для инвесторов</li>
+          <li><span style="color:#c9a227">→</span> Экспорт в PDF / Excel</li>
+        </ul>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #1e2540;">
+          <div>
+            <span class="syne font-extrabold text-white" style="font-size:22px;">$25</span>
+            <span class="text-gray-500 text-xs">/мес</span>
+            <div style="display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(201,162,39,0.12);color:#c9a227;">⚡ Beta</div>
+          </div>
+          <button id="btn-finmodel" class="cart-btn" onclick="toggleCart('finmodel','Финансовая модель',25,'мес')">В корзину</button>
+        </div>
+      </div>
+
+      <!-- Контент Кит -->
+      <div id="content" class="p-8 rounded-xl border-l-4 border transition hover:border-yellow-500/40" style="background:#0f1424;border-color:#1e2540;border-left-color:#c9a227">
+        <div class="text-4xl mb-3">✍️</div>
+        <h3 class="syne font-bold text-xl mb-2 text-white">Контент Кит</h3>
+        <p class="text-gray-400 text-sm mb-4 leading-relaxed">Три медиаинструмента в одном окне. Говорящий аватар, русская озвучка, AI-обложки — без дизайнера и видеографа. Контент-план за 11 шагов.</p>
+        <ul class="text-sm text-gray-300 space-y-2 mb-5">
+          <li><span style="color:#c9a227">→</span> D-ID: говорящий аватар из скрипта</li>
+          <li><span style="color:#c9a227">→</span> ElevenLabs: озвучка на русском</li>
+          <li><span style="color:#c9a227">→</span> Replicate: обложки под нишу и платформу</li>
+        </ul>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #1e2540;">
+          <div>
+            <span class="syne font-extrabold text-white" style="font-size:22px;">$35</span>
+            <span class="text-gray-500 text-xs">/мес</span>
+            <div style="display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(201,162,39,0.12);color:#c9a227;">⚡ Beta</div>
+          </div>
+          <button id="btn-content" class="cart-btn" onclick="toggleCart('content','Контент Кит',35,'мес')">В корзину</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- UPSELL BANNER (shown when 2+ products in cart) -->
+<div id="upsell-banner" style="display:none">
+  <div class="max-w-6xl mx-auto px-6">
+    <div style="background:linear-gradient(135deg,rgba(201,162,39,0.1),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.4);border-radius:14px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:42px;height:42px;background:rgba(201,162,39,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💡</div>
+        <div>
+          <div class="syne font-bold text-white" style="font-size:15px;">Выгоднее взять тариф Pro</div>
+          <div class="text-gray-400 text-sm mt-1">
+            Ты выбрал продуктов на <strong id="upsell-total" style="color:#fff;">$0</strong> —
+            тариф Pro включает все 4 инструмента за <strong style="color:#c9a227;">$50/мес</strong>
+            и сэкономит тебе <strong id="upsell-savings" style="color:#22c55e;">$0</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+        <button onclick="takePro()" class="btn-gold px-6 py-2.5 rounded-lg text-sm transition">Взять Pro — $50/мес →</button>
+        <button onclick="dismissUpsell()" style="background:transparent;border:1px solid #1e2540;color:#6b7280;padding:10px 14px;border-radius:8px;font-size:12px;cursor:pointer;">Продолжить без Pro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ЦЕНЫ -->
+<section id="pricing" class="py-20" style="background:#0f1424">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12">
+      <div class="inline-block mb-4 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase" style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);color:#c9a227">Тарифы</div>
+      <h2 class="syne text-4xl font-extrabold text-white mb-3">Или возьмите всё сразу</h2>
+      <p class="text-gray-400">Тарифный план дешевле, чем покупать продукты по отдельности</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 items-start">
+
+      <div class="p-8 rounded-xl border text-center" style="background:#151b30;border-color:#1e2540">
+        <h3 class="syne font-bold text-base mb-3 text-gray-400 tracking-widest uppercase">Старт</h3>
+        <p class="syne text-5xl font-extrabold text-white mb-1">$0</p>
+        <p class="text-gray-500 text-sm mb-6">навсегда бесплатно</p>
+        <button onclick="goToCart('free')" class="w-full py-2.5 rounded-lg font-semibold text-sm text-gray-300 transition hover:border-yellow-500/50 mb-6" style="border:1.5px solid #1e2540">Начать бесплатно</button>
+        <ul class="text-sm text-gray-400 space-y-3 text-left">
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> 1 анализ конкурентов / мес</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> SNR Platform (3 проекта)</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Базовая финмодель</li>
+          <li class="flex gap-2"><span style="color:#334155">—</span> Контент Кит</li>
+          <li class="flex gap-2"><span style="color:#334155">—</span> PDF-экспорт</li>
+        </ul>
+      </div>
+
+      <div id="pro-card" class="p-8 rounded-xl text-center -translate-y-2 shadow-2xl" style="background:#151b30;border:2px solid #c9a227;position:relative">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold" style="background:#c9a227;color:#07091a">⭐ Популярный</div>
+        <h3 class="syne font-bold text-base mb-3 tracking-widest uppercase" style="color:#c9a227">Pro</h3>
+        <p class="syne text-5xl font-extrabold text-white mb-1">$50</p>
+        <p class="text-gray-500 text-sm mb-1">/ мес · −30% при годовой оплате</p>
+        <p id="pro-savings-note" class="text-xs mb-5" style="color:#22c55e;min-height:18px;"></p>
+        <button onclick="goToCart('pro')" class="w-full py-2.5 rounded-lg font-bold text-sm mb-6 btn-gold transition">Начать — $50/мес</button>
+        <ul class="text-sm text-gray-300 space-y-3 text-left">
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Безлимитный анализ конкурентов</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> SNR Platform без ограничений</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Финмодель с налогами КЗ</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Контент Кит + медиастудия</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> PDF-экспорт + история анализов</li>
+        </ul>
+      </div>
+
+      <div class="p-8 rounded-xl border text-center" style="background:#151b30;border-color:#1e2540">
+        <h3 class="syne font-bold text-base mb-3 text-gray-400 tracking-widest uppercase">Business</h3>
+        <p class="syne text-5xl font-extrabold text-white mb-1">$200</p>
+        <p class="text-gray-500 text-sm mb-6">/ мес · до 5 пользователей</p>
+        <button onclick="goToCart('business')" class="w-full py-2.5 rounded-lg font-semibold text-sm text-gray-300 transition hover:border-yellow-500/50 mb-6" style="border:1.5px solid #1e2540">Связаться с нами</button>
+        <ul class="text-sm text-gray-400 space-y-3 text-left">
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Всё из Pro</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> До 5 пользователей</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Полная инвест-финмодель</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> CAC, LTV, Runway, pitch-deck</li>
+          <li class="flex gap-2"><span style="color:#22c55e">✓</span> Приоритетная поддержка</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- СОЦИАЛЬНОЕ ДОКАЗАТЕЛЬСТВО -->
+<section class="py-16" style="background:#07091a">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h2 class="syne text-2xl font-extrabold text-white mb-10">Уже работают с платформой</h2>
+    <div class="grid md:grid-cols-4 gap-5">
+      <div class="p-6 rounded-xl border" style="background:#0f1424;border-color:#1e2540">
+        <p class="syne text-4xl font-extrabold gold">500+</p>
+        <p class="text-gray-400 text-sm mt-2">Экспертов в платформе</p>
+      </div>
+      <div class="p-6 rounded-xl border" style="background:#0f1424;border-color:#1e2540">
+        <p class="syne text-4xl font-extrabold gold">$2.5M</p>
+        <p class="text-gray-400 text-sm mt-2">Дохода помогли получить</p>
+      </div>
+      <div class="p-6 rounded-xl border" style="background:#0f1424;border-color:#1e2540">
+        <p class="syne text-4xl font-extrabold gold">4.8★</p>
+        <p class="text-gray-400 text-sm mt-2">Рейтинг платформы</p>
+      </div>
+      <div class="p-6 rounded-xl border" style="background:#0f1424;border-color:#1e2540">
+        <p class="syne text-4xl font-extrabold gold">20 мин</p>
+        <p class="text-gray-400 text-sm mt-2">До первого анализа</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-24 text-center relative overflow-hidden" style="background:#07091a">
+  <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 700px 350px at 50% 50%,rgba(201,162,39,0.08),transparent)"></div>
+  <div class="max-w-3xl mx-auto px-6 relative z-10">
+    <h2 class="syne text-4xl md:text-5xl font-extrabold text-white mb-5 leading-tight">
+      Твои конкуренты уже<br>используют <span class="gold">AI</span>
+    </h2>
+    <p class="text-gray-400 text-lg mb-10">Начни сегодня — бесплатный план навсегда, без кредитной карты</p>
+    <div class="flex justify-center gap-4 flex-wrap">
+      <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})" class="btn-gold px-8 py-3.5 rounded-xl text-base font-bold transition">
+        Выбрать инструменты →
+      </button>
+      <button class="px-8 py-3.5 rounded-xl text-base font-bold text-gray-300 transition hover:border-yellow-500/50 hover:text-white" style="border:1.5px solid #1e2540">
+        Записаться на демо
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-8" style="background:#07091a;border-top:1px solid #1e2540">
+  <div class="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="syne font-extrabold text-white">NEUROVIA <span class="gold">LABS</span></div>
+    <p class="text-gray-500 text-sm">© 2026 Neurovia Labs · ТОО · Казахстан, СНГ, Азия</p>
+    <p class="text-gray-600 text-xs">neurovialabs.io</p>
+  </div>
+</footer>
+
+<!-- FLOATING CHAT BUTTON -->
+<div id="chat-btn" onclick="toggleChat()" style="position:fixed;bottom:28px;left:28px;z-index:998;display:flex;align-items:center;gap:10px;background:#0f1424;border:1px solid #1e2540;border-radius:999px;padding:11px 18px 11px 14px;cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.5);transition:border-color .2s;" onmouseover="this.style.borderColor='rgba(201,162,39,0.5)'" onmouseout="this.style.borderColor='#1e2540'">
+  <div style="width:32px;height:32px;background:rgba(201,162,39,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">💬</div>
+  <span style="font-size:13px;font-weight:600;color:#cbd5e1;white-space:nowrap;">Остались вопросы?</span>
+</div>
+
+<!-- CHAT POPUP -->
+<div id="chat-popup" style="display:none;position:fixed;bottom:88px;left:28px;z-index:999;width:320px;background:#0f1424;border:1px solid #1e2540;border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.7);overflow:hidden;animation:slideUpChat .2s ease;">
+  <div style="padding:14px 16px;border-bottom:1px solid #1e2540;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;background:rgba(201,162,39,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;">🤖</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;">Neurovia Labs</div>
+        <div style="font-size:10px;color:#22c55e;display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;background:#22c55e;border-radius:50%;display:inline-block;"></span> Онлайн</div>
+      </div>
+    </div>
+    <button onclick="toggleChat()" style="background:transparent;border:none;color:#475569;font-size:18px;cursor:pointer;line-height:1;padding:4px;">✕</button>
+  </div>
+  <div style="padding:16px;border-bottom:1px solid #1e2540;">
+    <div style="background:#151b30;border-radius:10px 10px 10px 2px;padding:11px 14px;font-size:13px;color:#cbd5e1;line-height:1.6;">
+      Привет! 👋 Задайте любой вопрос о платформе — мы ответим в течение нескольких часов.
+    </div>
+  </div>
+  <div id="chat-sent-msg" style="display:none;padding:12px 16px;background:rgba(34,197,94,0.06);border-bottom:1px solid #1e2540;">
+    <div style="font-size:12px;color:#22c55e;font-weight:600;">✓ Вопрос отправлен!</div>
+    <div style="font-size:11px;color:#475569;margin-top:2px;">Свяжемся с вами скоро</div>
+  </div>
+  <div id="chat-form-area" style="padding:12px;">
+    <textarea id="chat-input" placeholder="Напишите ваш вопрос…" rows="3" style="width:100%;background:#151b30;border:1px solid #1e2540;border-radius:10px;padding:10px 12px;font-size:13px;color:#e2e8f0;resize:none;outline:none;font-family:'Inter',sans-serif;line-height:1.5;transition:border-color .15s;" onfocus="this.style.borderColor='rgba(201,162,39,0.5)'" onblur="this.style.borderColor='#1e2540'"></textarea>
+    <button onclick="sendChat()" style="width:100%;margin-top:8px;background:#c9a227;color:#07091a;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#e8c040'" onmouseout="this.style.background='#c9a227'">Отправить →</button>
+  </div>
+</div>
+
+<style>
+@keyframes slideUpChat { from { opacity:0;transform:translateY(10px); } to { opacity:1;transform:translateY(0); } }
+</style>
+
+<!-- FLOATING CART -->
+<div id="cart-float">
+  <div style="font-size:20px;line-height:1;">🛒</div>
+  <div>
+    <div style="font-size:11px;color:#94a3b8;"><span id="cart-count">0</span> товара в корзине</div>
+    <div class="syne font-extrabold text-white" style="font-size:17px;">$<span id="cart-total">0</span></div>
+  </div>
+  <button class="pay-btn" onclick="goToCart(null)">Оформить →</button>
+</div>
+
+<script>
+  const PRODUCTS = {
+    snr:        { name: 'SNR Platform',         price: 29, period: 'мес' },
+    competitor: { name: 'Анализ конкурентов',   price: 29, period: 'разовый' },
+    finmodel:   { name: 'Финансовая модель',     price: 25, period: 'мес' },
+    content:    { name: 'Контент Кит',           price: 35, period: 'мес' },
+  };
+
+  const PLANS = {
+    free:     { name: 'Старт',    price: 0 },
+    pro:      { name: 'Pro',      price: 50 },
+    business: { name: 'Business', price: 200 },
+  };
+
+  const PRO_PRICE = 50;
+  let cart = {};
+  let upsellDismissed = false;
+
+  function toggleCart(id) {
+    if (cart[id]) {
+      delete cart[id];
+    } else {
+      cart[id] = PRODUCTS[id];
+    }
+    upsellDismissed = false;
+    updateUI();
+  }
+
+  function updateUI() {
+    const ids = Object.keys(cart);
+    const total = ids.reduce((sum, id) => sum + cart[id].price, 0);
+    const count = ids.length;
+
+    // Buttons
+    Object.keys(PRODUCTS).forEach(id => {
+      const btn = document.getElementById('btn-' + id);
+      if (!btn) return;
+      if (cart[id]) {
+        btn.textContent = '✓ Добавлено';
+        btn.classList.add('in-cart');
+      } else {
+        btn.textContent = 'В корзину';
+        btn.classList.remove('in-cart');
+      }
+    });
+
+    // Floating cart
+    const floatEl = document.getElementById('cart-float');
+    if (count > 0) {
+      floatEl.style.display = 'flex';
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = total;
+    } else {
+      floatEl.style.display = 'none';
+    }
+
+    // Upsell banner
+    const upsellEl = document.getElementById('upsell-banner');
+    const savings = total - PRO_PRICE;
+    if (count >= 2 && total > PRO_PRICE && !upsellDismissed) {
+      document.getElementById('upsell-total').textContent = '$' + total;
+      document.getElementById('upsell-savings').textContent = '$' + savings;
+      upsellEl.style.display = 'block';
+      const note = document.getElementById('pro-savings-note');
+      if (note) note.textContent = '✦ Экономия $' + savings + ' по сравнению с вашим выбором';
+    } else {
+      upsellEl.style.display = 'none';
+      const note = document.getElementById('pro-savings-note');
+      if (note) note.textContent = '';
+    }
+
+    localStorage.setItem('neurovia_cart', JSON.stringify({ items: cart, type: 'products' }));
+  }
+
+  function dismissUpsell() {
+    upsellDismissed = true;
+    document.getElementById('upsell-banner').classList.remove('visible');
+  }
+
+  function takePro() {
+    localStorage.setItem('neurovia_cart', JSON.stringify({ items: { pro: PLANS.pro }, type: 'plan' }));
+    window.location.href = 'cart.html';
+  }
+
+  function toggleChat() {
+    const popup = document.getElementById('chat-popup');
+    popup.style.display = popup.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chat-input');
+    if (!input.value.trim()) return;
+    document.getElementById('chat-form-area').style.display = 'none';
+    document.getElementById('chat-sent-msg').style.display = 'block';
+    input.value = '';
+  }
+
+  function goToCart(planId) {
+    if (planId) {
+      localStorage.setItem('neurovia_cart', JSON.stringify({ items: { [planId]: PLANS[planId] }, type: 'plan' }));
+    } else {
+      localStorage.setItem('neurovia_cart', JSON.stringify({ items: cart, type: 'products' }));
+    }
+    window.location.href = 'cart.html';
+  }
+</script>
+
+</body>
+</html>
